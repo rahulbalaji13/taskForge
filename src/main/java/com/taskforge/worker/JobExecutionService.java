@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,13 +29,16 @@ public class JobExecutionService {
 	private final OutboxEventRepository outbox;
 	private final ObjectMapper objectMapper;
 	private final RetryPolicy retryPolicy;
+	private final boolean rabbitEnabled;
 
 	public JobExecutionService(JobRepository jobs, OutboxEventRepository outbox, ObjectMapper objectMapper,
-			RetryPolicy retryPolicy) {
+			RetryPolicy retryPolicy,
+			@Value("${taskforge.messaging.rabbit.enabled:true}") boolean rabbitEnabled) {
 		this.jobs = jobs;
 		this.outbox = outbox;
 		this.objectMapper = objectMapper;
 		this.retryPolicy = retryPolicy;
+		this.rabbitEnabled = rabbitEnabled;
 	}
 
 	public List<UUID> candidates(int limit) {
@@ -69,7 +73,7 @@ public class JobExecutionService {
 		JobStatus target = deadLetter ? JobStatus.DEAD_LETTER : JobStatus.RETRYING;
 		String error = failure.getClass().getSimpleName() + ": " + String.valueOf(failure.getMessage());
 		if (jobs.finish(id, JobStatus.RUNNING, workerId, target, retryAt, error,
-				deadLetter ? now : null) == 1 && deadLetter) {
+				deadLetter ? now : null) == 1 && deadLetter && rabbitEnabled) {
 			outbox.save(new OutboxEvent(id, "JOB_DEAD_LETTER", id.toString(), now));
 		}
 	}
@@ -80,7 +84,7 @@ public class JobExecutionService {
 		JobStatus target = exhausted ? JobStatus.DEAD_LETTER : JobStatus.RETRYING;
 		String error = "Worker heartbeat expired while job was running";
 		if (jobs.recover(id, JobStatus.RUNNING, workerId, lockedBefore, target, now,
-				error, exhausted ? now : null) == 1 && exhausted) {
+				error, exhausted ? now : null) == 1 && exhausted && rabbitEnabled) {
 			outbox.save(new OutboxEvent(id, "JOB_DEAD_LETTER", id.toString(), now));
 		}
 	}
