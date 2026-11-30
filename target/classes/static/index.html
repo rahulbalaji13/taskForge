@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101522">
+  <title>TaskForge | Workflow Monitor</title>
+  <style>
+    :root{color-scheme:dark;--bg:#101522;--panel:#181f2e;--line:#293247;--muted:#9aa7bc;--text:#eef3fb;--teal:#50e0c2;--blue:#87a9ff;--red:#ff7f8e;--amber:#f4c66d}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% -20%,#263451 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+    header{max-width:1440px;margin:auto;padding:30px 32px 22px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:14px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#69f0d0,#2985c8);display:grid;place-items:center;color:#0b1722;font-weight:900;font-size:23px}
+    h1{font-size:21px;margin:0;letter-spacing:.2px}header p{margin:2px 0 0;color:var(--muted)}.live{color:var(--teal);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;background:var(--teal);border-radius:50%;box-shadow:0 0 12px var(--teal)}
+    main{max-width:1440px;margin:auto;padding:0 32px 42px}.cards{display:grid;grid-template-columns:repeat(6,minmax(120px,1fr));gap:13px;margin:12px 0 22px}.card,.panel{background:linear-gradient(145deg,rgba(26,34,50,.96),rgba(22,29,43,.96));border:1px solid var(--line);border-radius:14px}.card{padding:18px}.card span{color:var(--muted);font-size:12px}.card strong{display:block;font-size:27px;margin-top:8px;letter-spacing:-.7px}.accent{color:var(--teal)}.warn{color:var(--amber)}.bad{color:var(--red)}
+    .layout{display:grid;grid-template-columns:minmax(280px,350px) 1fr;gap:16px;align-items:start}.panel{padding:20px}.panel h2{font-size:15px;margin:0 0 16px}.field{display:grid;gap:6px;margin-bottom:12px}.field label{color:var(--muted);font-size:12px}.field input,.field select,.field textarea,.filters select{width:100%;border:1px solid #35415a;border-radius:8px;background:#111827;color:var(--text);padding:10px;font:inherit;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--teal)}.field textarea{min-height:84px;resize:vertical;font-family:Consolas,monospace;font-size:12px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}button{border:0;border-radius:8px;padding:10px 13px;background:var(--teal);color:#08201f;font-weight:700;cursor:pointer}button.secondary{background:#29364d;color:var(--text);border:1px solid #3b4962}button.danger{background:#43232d;color:#ffb1ba;border:1px solid #733443}button:disabled{opacity:.5;cursor:wait}.notice{min-height:20px;color:var(--muted);font-size:12px;margin:9px 0 0}
+    .jobs{min-width:0}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.toolbar h2{margin:0}.filters{display:flex;gap:8px}.filters select{width:auto;padding:8px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:760px}th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px;padding:11px 9px;border-bottom:1px solid var(--line)}td{padding:12px 9px;border-bottom:1px solid rgba(41,50,71,.75);white-space:nowrap}tbody tr:hover{background:#ffffff05}.id{font-family:Consolas,monospace;color:#bbc8dd;font-size:11px}.badge{display:inline-flex;padding:4px 8px;border-radius:99px;background:#29364d;color:#bfd0ee;font-size:10px;font-weight:700}.badge.COMPLETED{background:#143c38;color:#78e7cd}.badge.RUNNING{background:#243a68;color:#a8c0ff}.badge.RETRYING,.badge.SCHEDULED{background:#443820;color:#f6d48f}.badge.DEAD_LETTER,.badge.FAILED{background:#482630;color:#ffa6b1}.badge.CANCELLED{background:#343742;color:#c3c6d1}.empty{text-align:center;color:var(--muted);padding:30px}.footer{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:12px}
+    @media(max-width:1100px){.cards{grid-template-columns:repeat(3,1fr)}.layout{grid-template-columns:1fr}.form-panel{max-width:none}}@media(max-width:620px){header{padding:22px 18px}main{padding:0 18px 30px}.cards{grid-template-columns:repeat(2,1fr)}.toolbar{align-items:flex-start;flex-direction:column}.filters{width:100%}.filters select{flex:1}.live{font-size:0}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><div class="logo">T</div><div><h1>TaskForge</h1><p>Distributed workflow monitor</p></div></div>
+    <div class="live"><span class="dot"></span> Live · refreshes every 3 seconds</div>
+  </header>
+  <main>
+    <section class="cards" aria-label="Job metrics">
+      <div class="card"><span>Total jobs</span><strong id="total">—</strong></div>
+      <div class="card"><span>Running</span><strong id="running" class="accent">—</strong></div>
+      <div class="card"><span>Completed</span><strong id="completed">—</strong></div>
+      <div class="card"><span>Retrying</span><strong id="retrying" class="warn">—</strong></div>
+      <div class="card"><span>Dead letter</span><strong id="dead" class="bad">—</strong></div>
+      <div class="card"><span>Active workers</span><strong id="workers">—</strong></div>
+    </section>
+    <div class="layout">
+      <section class="panel form-panel">
+        <h2>Submit a job</h2>
+        <form id="job-form">
+          <div class="field"><label for="job-type">Job type</label><select id="job-type">
+            <option>REPORT_GENERATION</option><option>BULK_EMAIL</option><option>DOCUMENT_PROCESSING</option><option>AI_INFERENCE</option><option>FAILING_TEST_JOB</option>
+          </select></div>
+          <div class="field"><label for="payload">Payload (JSON object)</label><textarea id="payload" required>{"message":"hello from TaskForge"}</textarea></div>
+          <div class="row">
+            <div class="field"><label for="priority">Priority (1–10)</label><input id="priority" type="number" min="1" max="10" value="5"></div>
+            <div class="field"><label for="attempts">Max attempts</label><input id="attempts" type="number" min="1" max="20" value="3"></div>
+          </div>
+          <div class="field"><label for="schedule">Schedule at (optional)</label><input id="schedule" type="datetime-local"></div>
+          <div class="actions"><button id="submit-btn" type="submit">Submit job</button><button class="secondary" id="sample-btn" type="button">Submit 25 sample jobs</button></div>
+          <p class="notice" id="notice" role="status"></p>
+        </form>
+      </section>
+      <section class="panel jobs">
+        <div class="toolbar"><h2>Recent jobs</h2><div class="filters">
+          <select id="status-filter"><option value="">All statuses</option><option>PENDING</option><option>SCHEDULED</option><option>QUEUED</option><option>RUNNING</option><option>RETRYING</option><option>COMPLETED</option><option>FAILED</option><option>DEAD_LETTER</option><option>CANCELLED</option></select>
+          <select id="type-filter"><option value="">All job types</option><option>REPORT_GENERATION</option><option>BULK_EMAIL</option><option>DOCUMENT_PROCESSING</option><option>AI_INFERENCE</option><option>FAILING_TEST_JOB</option></select>
+        </div></div>
+        <div class="table-wrap"><table><thead><tr><th>Job ID</th><th>Type</th><th>Status</th><th>Attempts</th><th>Created</th><th>Action</th></tr></thead><tbody id="jobs-body"><tr><td class="empty" colspan="6">Loading jobs…</td></tr></tbody></table></div>
+        <div class="footer"><span id="job-count">—</span><a href="/swagger-ui.html" style="color:var(--blue)">API documentation ↗</a></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    const $ = id => document.getElementById(id);
+    const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const api = async (url, options={}) => {
+      const response = await fetch(url, {headers:{'Content-Type':'application/json',...(options.headers||{})},...options});
+      if (!response.ok) { const body = await response.json().catch(()=>({})); throw new Error(body.message || `Request failed (${response.status})`); }
+      return response.json();
+    };
+    async function refreshMetrics() {
+      try {
+        const m = await api('/api/v1/metrics/summary'), counts = m.countsByStatus || {};
+        $('total').textContent=m.total ?? 0; $('running').textContent=counts.RUNNING ?? 0;
+        $('completed').textContent=counts.COMPLETED ?? 0; $('retrying').textContent=counts.RETRYING ?? 0;
+        $('dead').textContent=counts.DEAD_LETTER ?? 0; $('workers').textContent=m.activeWorkers ?? 0;
+      } catch (error) { $('notice').textContent=error.message; }
+    }
+    async function refreshJobs() {
+      try {
+        const params=new URLSearchParams({page:'0',size:'50'});
+        if ($('status-filter').value) params.set('status',$('status-filter').value);
+        if ($('type-filter').value) params.set('jobType',$('type-filter').value);
+        const page=await api('/api/v1/jobs?'+params), body=$('jobs-body');
+        $('job-count').textContent=`Showing ${page.numberOfElements} of ${page.totalElements} jobs`;
+        body.innerHTML=page.content.length ? page.content.map(job=>{
+          const canCancel=['PENDING','SCHEDULED','QUEUED','RETRYING'].includes(job.status);
+          const canReplay=['FAILED','DEAD_LETTER'].includes(job.status);
+          const action=canCancel?`<button class="danger" onclick="jobAction('${job.id}','cancel')">Cancel</button>`:canReplay?`<button class="secondary" onclick="jobAction('${job.id}','replay')">Replay</button>`:'—';
+          return `<tr><td class="id" title="${escapeHtml(job.id)}">${escapeHtml(job.id.slice(0,8))}…</td><td>${escapeHtml(job.jobType)}</td><td><span class="badge ${escapeHtml(job.status)}">${escapeHtml(job.status)}</span></td><td>${job.attempts}/${job.maxAttempts}</td><td>${new Date(job.createdAt).toLocaleTimeString()}</td><td>${action}</td></tr>`;
+        }).join(''):'<tr><td class="empty" colspan="6">No jobs match these filters.</td></tr>';
+      } catch (error) { $('jobs-body').innerHTML=`<tr><td class="empty" colspan="6">${escapeHtml(error.message)}</td></tr>`; }
+    }
+    window.jobAction=async(id,action)=>{try{await api(`/api/v1/jobs/${id}/${action}`,{method:'POST'});await refreshAll()}catch(e){$('notice').textContent=e.message}};
+    async function refreshAll(){await Promise.all([refreshMetrics(),refreshJobs()])}
+    $('job-form').addEventListener('submit',async event=>{
+      event.preventDefault();$('submit-btn').disabled=true;
+      try{
+        const payload=JSON.parse($('payload').value), scheduled=$('schedule').value;
+        const job=await api('/api/v1/jobs',{method:'POST',body:JSON.stringify({jobType:$('job-type').value,payload,priority:Number($('priority').value),maxAttempts:Number($('attempts').value),scheduledAt:scheduled?new Date(scheduled).toISOString():null})});
+        $('notice').textContent=`Submitted ${job.id} (${job.status})`;await refreshAll();
+      }catch(error){$('notice').textContent=error.message}finally{$('submit-btn').disabled=false}
+    });
+    $('sample-btn').addEventListener('click',async()=>{
+      $('sample-btn').disabled=true;
+      try{
+        const batch=Array.from({length:25},(_,i)=>({jobType:['REPORT_GENERATION','BULK_EMAIL','DOCUMENT_PROCESSING','AI_INFERENCE'][i%4],payload:{sample:true,index:i+1},priority:1+(i%10),maxAttempts:3}));
+        const jobs=await api('/api/v1/jobs/batch',{method:'POST',body:JSON.stringify(batch)});
+        $('notice').textContent=`Submitted ${jobs.length} sample jobs`;await refreshAll();
+      }catch(error){$('notice').textContent=error.message}finally{$('sample-btn').disabled=false}
+    });
+    $('status-filter').addEventListener('change',refreshJobs);$('type-filter').addEventListener('change',refreshJobs);
+    refreshAll();setInterval(refreshAll,3000);
+  </script>
+</body>
+</html>
