@@ -1,9 +1,8 @@
 FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /workspace
-COPY pom.xml mvnw ./
-COPY .mvn .mvn
+COPY pom.xml ./
 COPY src src
-RUN chmod +x mvnw && ./mvnw -B -DskipTests package
+RUN mvn -B -DskipTests package
 
 FROM eclipse-temurin:27-jre
 RUN apt-get update \
