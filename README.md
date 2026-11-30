@@ -41,7 +41,7 @@ The project currently declares Spring Boot 4.2.0 and Java 27. Run the wrapper fr
 .\mvnw.cmd spring-boot:run
 ```
 
-The application defaults to the `local` profile and is served at `http://localhost:8080`. To use a locally installed PostgreSQL instead of H2, set `SPRING_PROFILES_ACTIVE=prod` and provide database, RabbitMQ, and Redis settings.
+The application defaults to the `local` profile and is served at `http://localhost:8080`. To use a locally installed PostgreSQL instead of H2, set `SPRING_PROFILES_ACTIVE=prod` and provide database settings. Set `TASKFORGE_MESSAGING_RABBIT_ENABLED=false` when no RabbitMQ broker is available; workers continue polling and atomically claiming eligible jobs from PostgreSQL. Redis is an optional cache/rate-limit adapter with local fallback behavior.
 
 ## Docker stack
 
