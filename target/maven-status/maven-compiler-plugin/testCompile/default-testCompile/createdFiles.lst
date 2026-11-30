@@ -1,0 +1,3 @@
+com\taskforge\TaskforgeartifactApplicationTests.class
+com\taskforge\service\JobExecutionServiceTest.class
+com\taskforge\TaskForgeIntegrationTests.class
