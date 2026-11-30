@@ -5,7 +5,7 @@ COPY .mvn .mvn
 COPY src src
 RUN chmod +x mvnw && ./mvnw -B -DskipTests package
 
-FROM eclipse-temurin:27-jre-jammy
+FROM eclipse-temurin:27-jre
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
