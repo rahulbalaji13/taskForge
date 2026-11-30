@@ -32,7 +32,7 @@ class JobExecutionServiceTest {
 
 	@BeforeEach
 	void setUp() {
-		service = new JobExecutionService(jobs, outbox, new ObjectMapper(), new RetryPolicy(100, 0));
+		service = new JobExecutionService(jobs, outbox, new ObjectMapper(), new RetryPolicy(100, 0), true);
 	}
 
 	@Test
